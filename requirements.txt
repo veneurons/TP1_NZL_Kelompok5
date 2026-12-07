@@ -1,0 +1,11 @@
+# Django 5.2 = versi LTS (didukung keamanannya sampai April 2028).
+Django>=5.2,<5.3
+# Driver PostgreSQL untuk Django (psycopg 3). "[binary]" = sudah berisi komponen
+# yang dibutuhkan, jadi di Windows tidak perlu memasang compiler apa pun.
+psycopg[binary]>=3.2
+# Dibutuhkan Django untuk ImageField (foto profil).
+Pillow>=10.0
+# Melayani file static (CSS) langsung dari aplikasi saat production.
+whitenoise>=6.6
+# Server WSGI untuk deployment di platform selain PythonAnywhere (Render, Railway, VPS).
+gunicorn>=22.0

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Rooms · Tepatin{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Rooms</h1>
+    <p class="page-head__sub">Semua room tempat kamu menjadi anggota.</p>
+  </div>
+  <div class="page-head__actions">
+    {% include "includes/join_form.html" %}
+    {% include "includes/create_room.html" with label="Create New Room" %}
+  </div>
+</header>
+
+{% if rooms %}
+  <ul class="room-grid">
+    {% for room in rooms %}
+      <li>
+        {# Seluruh card adalah satu link: klik = masuk ke kalender room #}
+        <a class="card room-card" href="{% url 'rooms:detail' room.pk %}">
+          <h2>{{ room.name }}</h2>
+          {% if room.description %}<p>{{ room.description }}</p>{% endif %}
+          <p>{{ room.member_count }} anggota{% if room.admin_id == user.id %} · kamu admin{% else %} · admin {{ room.admin.username }}{% endif %}</p>
+          <p class="room-card__next">
+            {% if room.next_meeting %}Berikutnya: {{ room.next_meeting|date:"l, j F Y" }}{% else %}Belum ada tanggal yang fix{% endif %}
+          </p>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">Kamu belum punya room. Buat dengan <strong>Create New Room</strong> atau masukkan token dari admin.</p>
+{% endif %}
+{% endblock %}

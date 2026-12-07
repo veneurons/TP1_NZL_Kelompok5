@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Gabung {{ room.name }} · Tepatin{% endblock %}
+{% block content %}
+<main class="auth">
+  <h1>Gabung ke “{{ room.name }}”?</h1>
+  <div class="card form">
+    {% if room.description %}<p>{{ room.description }}</p>{% endif %}
+    <p class="empty">Admin: {{ room.admin.username }}</p>
+    <form method="post" action="{% url 'rooms:join' %}">
+      {% csrf_token %}
+      <input type="hidden" name="token" value="{{ room.token }}">
+      <button class="btn btn--block">Ya, gabung</button>
+    </form>
+  </div>
+</main>
+{% endblock %}

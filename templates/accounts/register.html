@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Daftar · Tepatin{% endblock %}
+{% block content %}
+<main class="auth">
+  <h1>Buat akun Tepatin</h1>
+  <form method="post" class="card form">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button class="btn btn--block">Daftar</button>
+  </form>
+  <p class="auth__alt">Sudah punya akun? <a href="{% url 'accounts:login' %}">Masuk</a></p>
+</main>
+{% endblock %}

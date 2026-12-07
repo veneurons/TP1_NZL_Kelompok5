@@ -1,0 +1,7 @@
+{# Foto profil bulat. Pakai: {% include "includes/avatar.html" with person=<user> size="sm|md|lg" %} #}
+{% if person.profile.avatar %}
+  <img class="avatar avatar--{{ size }}" src="{{ person.profile.avatar.url }}" alt="">
+{% else %}
+  {# Tanpa foto: tampilkan huruf pertama username #}
+  <span class="avatar avatar--{{ size }}" aria-hidden="true">{{ person.username|slice:":1"|upper }}</span>
+{% endif %}
