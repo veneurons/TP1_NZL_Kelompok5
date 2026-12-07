@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}{{ room.name }} · Tepatin{% endblock %}
+{% block content %}
+
+{# ===== Kepala halaman: nama room, tujuan, info singkat ===== #}
+<header class="page-head">
+  <div>
+    <h1>{{ room.name }}</h1>
+    {% if room.description %}<p class="page-head__sub">{{ room.description }}</p>{% endif %}
+    <dl class="facts">
+      <div><dt>Admin</dt><dd>{{ room.admin.username }}</dd></div>
+      <div><dt>Members</dt><dd>{{ total }}</dd></div>
+      <div><dt>Batas hadir</dt><dd>{{ room.quorum_percent }}% ({{ needed }} orang)</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="room-layout">
+
+  {# ============ KOLOM UTAMA: kalender + daftar kandidat tanggal ============ #}
+  <div class="room-main">
+
+    {% comment %}
+      SATU form untuk seluruh bulan. Setiap tanggal = checkbox yang disamarkan jadi kotak (lihat CSS).
+      Warna garis/isi kotak = status tanggal dari server; tint biru + titik biru = tanggal yang kamu centang (CSS :checked).
+      Tanggal yang sudah lewat / sudah diputuskan admin diberi `disabled` (tidak bisa diubah).
+    {% endcomment %}
+    <form class="card" method="post" action="{% url 'rooms:availability' room.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="y" value="{{ year }}">
+      <input type="hidden" name="m" value="{{ month }}">
+
+      {# Navigasi bulan: link biasa ke ?y=&m= (tanpa JavaScript) #}
+      <div class="cal-head">
+        <h2>{{ month_date|date:"F Y" }}</h2>
+        <div class="cal-head__nav">
+          <a href="?y={{ prev.0 }}&amp;m={{ prev.1 }}" aria-label="Bulan sebelumnya">&lsaquo;</a>
+          <a href="?y={{ next.0 }}&amp;m={{ next.1 }}" aria-label="Bulan berikutnya">&rsaquo;</a>
+        </div>
+      </div>
+
+      <div class="calendar">
+        {% for name in weekdays %}<span class="calendar__head">{{ name }}</span>{% endfor %}
+
+        {% for week in weeks %}{% for day in week %}
+          {% if day %}
+            <label class="cell" title="{{ day.label }}">
+              <input type="checkbox" name="dates" value="{{ day.date.isoformat }}"
+                     {% if day.mine %}checked{% endif %}
+                     {% if not day.editable %}disabled{% endif %}>
+              <span class="tile tile--{{ day.status }}{% if day.past %} tile--past{% endif %}{% if day.today %} tile--today{% endif %}">
+                <span class="tile__day">{{ day.day }}</span>
+                <span class="tile__count">{% if day.count %}{{ day.count }}/{{ total }}{% endif %}</span>
+                <span class="tile__dot"></span>
+                <span class="sr-only">{{ day.label }}{% if day.mine %}, dipilih olehmu{% endif %}</span>
+              </span>
+            </label>
+          {% else %}
+            <span class="cell cell--blank"></span>
+          {% endif %}
+        {% endfor %}{% endfor %}
+      </div>
+
+      <div class="calendar__foot">
+        <ul class="legend">
+          <li class="legend__title">Keterangan:</li>
+          <li><i class="swatch swatch--cancelled"></i>Merah: dibatalkan</li>
+          <li><i class="swatch swatch--insufficient"></i>Kuning: belum cukup</li>
+          <li><i class="swatch swatch--ready"></i>Hijau garis: siap diadakan (menunggu approval)</li>
+          <li><i class="swatch swatch--approved"></i>Hijau penuh: disetujui</li>
+          <li><i class="swatch swatch--mine"></i>Biru: dipilih olehmu</li>
+          <li><i class="swatch swatch--empty"></i>Abu: belum dipilih</li>
+        </ul>
+        <div class="calendar__save">
+          <p>Dianggap cukup jika minimal <strong>{{ needed }} dari {{ total }}</strong> anggota bisa hadir. Perubahan baru tersimpan setelah kamu klik Simpan.</p>
+          <button class="btn">Simpan tanggalku</button>
+        </div>
+      </div>
+    </form>
+
+    {# ---- Daftar kandidat tanggal (semua anggota bisa melihat; tombol hanya untuk admin) ---- #}
+    <section class="card">
+      <h2 class="card__title">Kandidat tanggal</h2>
+      {% if candidates %}
+        <ol class="date-list">
+          {% for c in candidates %}
+            <li class="date-row">
+              <span class="date-row__idx">{{ forloop.counter }}.</span>
+              <span class="date-row__date">Tanggal: {{ c.date|date:"j M Y" }}</span>
+              <span class="chip chip--{{ c.status }}">{{ c.label }}</span>
+              <span class="date-row__count"><i class="dot dot--{{ c.status }}"></i>{{ c.count }}/{{ total }}</span>
+              {% if is_admin %}
+                <form class="date-row__actions" method="post" action="{% url 'rooms:meeting_action' room.pk c.date.isoformat %}">
+                  {% csrf_token %}
+                  {% if c.status == "cancelled" %}
+                    <button class="link-btn" name="action" value="reset">Buka kembali</button>
+                  {% else %}
+                    <button class="link-btn link-btn--danger" name="action" value="cancel">Batalkan</button>
+                  {% endif %}
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="empty">Belum ada tanggal yang dipilih anggota.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# ============ KOLOM KANAN: aksi admin, undangan, fixed meeting, member, waktu ============ #}
+  <aside class="room-side">
+
+    {% if is_admin %}
+      <section class="card">
+        <h2 class="card__title">Admin Actions</h2>
+        <form class="form" method="post" action="{% url 'rooms:meeting_select' room.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="approve">
+          <div class="field">
+            <label for="admin-day">Lanjutkan dengan tanggal</label>
+            {# Dropdown hanya berisi tanggal yang sudah memenuhi kuorum (server tetap memeriksa ulang) #}
+            <select id="admin-day" name="day" {% if not ready_dates %}disabled{% endif %}>
+              {% for c in ready_dates %}
+                <option value="{{ c.date.isoformat }}">{{ c.date|date:"j M Y" }} ({{ c.count }}/{{ total }})</option>
+              {% empty %}
+                <option>Belum ada yang siap</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button class="btn btn--success btn--block" {% if not ready_dates %}disabled{% endif %}>Adakan Kegiatan</button>
+        </form>
+      </section>
+    {% endif %}
+
+    <section class="card">
+      <h2 class="card__title">Undang anggota</h2>
+      <p class="token">{{ room.token }}</p>
+      <label class="sr-only" for="invite-url">Tautan undangan</label>
+      <input id="invite-url" class="copy-field" type="text" readonly value="{{ invite_url }}">
+      <p class="field__help">Bagikan token 6 digit atau tautan di atas.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Fixed Meeting</h2>
+      {% for m in fixed_meetings %}
+        <div class="fixed">
+          <time class="datebox" datetime="{{ m.date|date:'Y-m-d' }}">
+            <span>{{ m.date|date:"M" }}</span><strong>{{ m.date|date:"j" }}</strong>
+          </time>
+          <span>{{ m.date|date:"d/m/y" }}</span>
+        </div>
+      {% empty %}
+        <p class="empty">Belum ada kegiatan yang di-approve.</p>
+      {% endfor %}
+    </section>
+
+    <section class="card">
+      <h2 class="card__title">Members ({{ total }})</h2>
+      <ul class="members">
+        {% for m in memberships %}
+          <li>
+            {% include "includes/avatar.html" with person=m.user size="sm" %}
+            <span>{{ m.user.username }}{% if m.user_id == room.admin_id %} <small class="badge">admin</small>{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card clock">
+      <h2 class="card__title">Time</h2>
+      {# {% now %} = waktu server (WIB) saat halaman dimuat; jam yang berdetik butuh JavaScript, di luar batasan proyek #}
+      <p class="clock__time"><time>{% now "H" %}<span>:</span>{% now "i" %}</time></p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

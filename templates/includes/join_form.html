@@ -1,0 +1,8 @@
+{# Form gabung room dengan token 6 digit. #}
+<form class="inline-form" method="post" action="{% url 'rooms:join' %}">
+  {% csrf_token %}
+  <label class="sr-only" for="join-token">Token room</label>
+  <input id="join-token" name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+         placeholder="Token 6 digit" autocomplete="off" required>
+  <button class="btn">Gabung</button>
+</form>

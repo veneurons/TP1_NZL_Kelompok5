@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Tepatin{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="page-head__sub">Akun, pengaturan, dan agenda yang sudah fix.</p>
+  </div>
+</header>
+
+<div class="dash-layout">
+
+  {# ---- Kiri: foto profil, akun, username + Account Settings ---- #}
+  <section class="card profile">
+    {% include "includes/avatar.html" with person=user size="lg" %}
+    <h2 class="profile__name">{{ user.username }}</h2>
+    <dl class="profile__meta">
+      <dt>Akun</dt><dd>{{ user.email|default:"(email belum diisi)" }}</dd>
+      <dt>Bergabung</dt><dd>{{ user.date_joined|date:"j F Y" }}</dd>
+    </dl>
+
+    <h3 class="card__title">Account Settings</h3>
+    {# enctype multipart wajib untuk unggah file #}
+    <form method="post" enctype="multipart/form-data" class="form">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <button class="btn btn--block">Simpan pengaturan</button>
+    </form>
+  </section>
+
+  {# ---- Kanan: agenda yang sudah di-approve ---- #}
+  <section class="agenda">
+    <h2 class="card__title">Agenda yang sudah fix</h2>
+    {% if upcoming %}
+      <ul class="date-list">
+        {% for m in upcoming %}
+          <li class="date-row">
+            <time class="datebox" datetime="{{ m.date|date:'Y-m-d' }}">
+              <span>{{ m.date|date:"M" }}</span><strong>{{ m.date|date:"j" }}</strong>
+            </time>
+            <span class="date-row__date"><a href="{% url 'rooms:detail' m.room.pk %}">{{ m.room.name }}</a><br><small>{{ m.date|date:"l, j F Y" }}</small></span>
+            <span class="chip chip--approved">Disetujui</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="empty">Belum ada agenda. Pilih tanggal di salah satu <a href="{% url 'rooms:list' %}">room</a> dan tunggu approval admin.</p>
+    {% endif %}
+
+    {% if past %}
+      <details class="agenda__past">
+        <summary>Agenda yang sudah lewat ({{ past|length }})</summary>
+        <ul class="date-list">
+          {% for m in past %}
+            <li class="date-row date-row--past">
+              <time class="datebox" datetime="{{ m.date|date:'Y-m-d' }}">
+                <span>{{ m.date|date:"M" }}</span><strong>{{ m.date|date:"j" }}</strong>
+              </time>
+              <span class="date-row__date"><a href="{% url 'rooms:detail' m.room.pk %}">{{ m.room.name }}</a><br><small>{{ m.date|date:"l, j F Y" }}</small></span>
+            </li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

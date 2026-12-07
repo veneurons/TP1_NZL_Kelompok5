@@ -1,0 +1,19 @@
+# Virtual environment (folder "env") & cache Python
+env/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Data lokal: jangan pernah di-commit
+db.sqlite3
+media/
+staticfiles/
+.env
+.env.local
+.vercel/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

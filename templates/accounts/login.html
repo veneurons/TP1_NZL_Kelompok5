@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Masuk · Tepatin{% endblock %}
+{% block content %}
+<main class="auth">
+  <h1>Masuk ke Tepatin</h1>
+  <form method="post" class="card form">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    {# Setelah login, kembali ke halaman yang tadi dituju #}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn--block">Masuk</button>
+  </form>
+  <p class="auth__alt">Belum punya akun? <a href="{% url 'accounts:register' %}">Daftar</a></p>
+</main>
+{% endblock %}

@@ -1,0 +1,17 @@
+{# Render semua field sebuah form (variabel `form`) dengan label, bantuan, dan pesan error. Kotak centang tampil sebagai saklar. #}
+{% for error in form.non_field_errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+{% for field in form %}
+  <div class="field">
+    {% if field.field.widget.input_type == "checkbox" %}
+      <label class="toggle" for="{{ field.id_for_label }}">
+        <span>{{ field.label }}</span>
+        {{ field }}<span class="toggle__track" aria-hidden="true"></span>
+      </label>
+    {% else %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+    {% endif %}
+    {% if field.help_text %}<div class="field__help">{{ field.help_text|safe }}</div>{% endif %}
+    {% for error in field.errors %}<p class="field__error">{{ error }}</p>{% endfor %}
+  </div>
+{% endfor %}
