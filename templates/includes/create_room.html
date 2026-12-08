@@ -1,0 +1,10 @@
+{# Tombol + form "Create room". Pakai: {% include "includes/create_room.html" with label="Create room" %} (butuh variabel room_form) #}
+{# <details> = kotak buka-tutup bawaan HTML, jadi tidak perlu JavaScript #}
+<details class="popover">
+  <summary class="btn">{{ label }}</summary>
+  <form class="card form popover__panel" method="post" action="{% url 'rooms:create' %}">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" with form=room_form %}
+    <button class="btn btn--block">Buat &amp; masuk ke room</button>
+  </form>
+</details>

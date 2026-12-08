@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Tepatin · Cocokkan jadwal kelompokmu{% endblock %}
+{% block content %}
+
+{% comment %} ===== BANNER =====
+   Wallpaper diambil dari settings.HOME_BANNER (file di static/img/).
+   Developer cukup mengganti file/nama itu; CSS punya gradasi cadangan bila gambar hilang.
+{% endcomment %}
+<section class="hero" style="--hero-image: url('{% static HOME_BANNER %}')">
+  <p class="hero__logo">Tepatin</p>
+  <h1>Pilih tanggal. Lihat siapa yang bisa. Fix-kan.</h1>
+  <p class="hero__lead">Buat room untuk UKM, ekskul, atau gengmu. Tiap anggota menandai tanggal yang ia bisa, Tepatin menghitungnya, admin tinggal approve.</p>
+
+  <div class="hero__actions">
+    {% if user.is_authenticated %}
+      {% include "includes/create_room.html" with label="Create room" %}
+      {% include "includes/join_form.html" %}
+    {% else %}
+      <a class="btn" href="{% url 'accounts:login' %}?next={% url 'home' %}">Masuk untuk membuat room</a>
+      <a class="btn btn--ghost" href="{% url 'accounts:register' %}">Daftar gratis</a>
+    {% endif %}
+  </div>
+</section>
+
+{# Ini memang urutan langkah, jadi pakai daftar bernomor #}
+<section class="flow">
+  <h2>Alurnya</h2>
+  <ol class="flow__steps">
+    <li><strong>Create room</strong><span>Admin membuat room dan membagikan token 6 digit atau tautan undangan.</span></li>
+    <li><strong>Pilih tanggal</strong><span>Tiap anggota mencentang tanggal yang ia bisa hadir.</span></li>
+    <li><strong>Hitung otomatis</strong><span>Kotak tanggal menampilkan jumlah yang hadir dan berubah status saat batas tercapai.</span></li>
+    <li><strong>Adakan kegiatan</strong><span>Admin approve, semua anggota langsung dapat notifikasi.</span></li>
+  </ol>
+</section>
+{% endblock %}

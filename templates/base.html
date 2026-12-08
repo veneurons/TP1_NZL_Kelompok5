@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}Tepatin{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="shell">
+
+  {# ===== SIDEBAR: logo, profil, menu (Home, Rooms, Dashboard, Notifications), keluar ===== #}
+  <aside class="sidebar">
+    <a class="brand" href="{% url 'home' %}"><span class="brand__mark" aria-hidden="true"></span>Tepatin</a>
+
+    {% if user.is_authenticated %}
+      <a class="me" href="{% url 'dashboard' %}">
+        {% include "includes/avatar.html" with person=user size="sm" %}
+        <span>{{ user.username }}</span>
+      </a>
+    {% endif %}
+
+    <nav class="nav" aria-label="Navigasi utama">
+      <a class="nav__item" href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Home
+      </a>
+      <a class="nav__item" href="{% url 'rooms:list' %}" {% if request.resolver_match.app_name == 'rooms' and request.resolver_match.url_name != 'notifications' %}aria-current="page"{% endif %}>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Rooms
+      </a>
+      {% if user.is_authenticated %}
+        <a class="nav__item" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+          Dashboard
+        </a>
+        <a class="nav__item" href="{% url 'rooms:notifications' %}" {% if request.resolver_match.url_name == 'notifications' %}aria-current="page"{% endif %}>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
+          Notifications
+          {% if unread_count %}<span class="nav__badge">{{ unread_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar__foot">
+      {% if user.is_authenticated %}
+        {# Logout harus POST (Django 5+) #}
+        <form method="post" action="{% url 'accounts:logout' %}">
+          {% csrf_token %}
+          <button class="nav__item nav__item--button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg>
+            Keluar
+          </button>
+        </form>
+      {% else %}
+        <a class="btn btn--block" href="{% url 'accounts:login' %}">Masuk</a>
+        <a class="btn btn--ghost btn--block" href="{% url 'accounts:register' %}">Daftar</a>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="content">
+    {# ===== Pesan sukses / error dari Django messages framework ===== #}
+    {% for message in messages %}
+      <p class="flash flash--{{ message.tags }}" role="alert">{{ message }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{# ===== POP-UP NOTIFIKASI (CSS murni, tanpa JavaScript) ===== #}
+{% if popup_notifications %}
+  <aside class="popup" role="status" aria-live="polite">
+    <h2 class="popup__title">Kabar baru</h2>
+    <ul>
+      {% for n in popup_notifications %}<li>{{ n.message }}</li>{% endfor %}
+    </ul>
+    <form method="post" action="{% url 'rooms:read_notifications' %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% for n in popup_notifications %}<input type="hidden" name="ids" value="{{ n.pk }}">{% endfor %}
+      <button class="btn btn--small">Tutup</button>
+    </form>
+  </aside>
+{% endif %}
+
+</body>
+</html>

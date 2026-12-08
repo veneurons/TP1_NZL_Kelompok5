@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications · Tepatin{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Notifications</h1>
+    <p class="page-head__sub">Kabar tentang kegiatan di room-mu. Email dikirim juga bila saklarnya aktif di Dashboard.</p>
+  </div>
+  {% if unread_count %}
+    <form method="post" action="{% url 'rooms:read_notifications' %}">
+      {% csrf_token %}
+      <input type="hidden" name="all" value="1">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="btn btn--ghost">Tandai semua dibaca</button>
+    </form>
+  {% endif %}
+</header>
+
+{% if items %}
+  <ul class="date-list">
+    {% for n in items %}
+      <li class="date-row{% if not n.is_read %} date-row--unread{% endif %}">
+        <span class="date-row__date">{{ n.message }}</span>
+        <span class="date-row__meta">{{ n.created_at|date:"j M Y, H:i" }}</span>
+        {% if not n.is_read %}<span class="chip chip--ready">Baru</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty">Belum ada notifikasi.</p>
+{% endif %}
+{% endblock %}
