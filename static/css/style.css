@@ -7,28 +7,30 @@
 
 /* 1) TOKEN — semua warna ada di sini agar mudah diganti */
 :root {
-  --bg: #0b0d12;
-  --sidebar: #090b0f;
-  --surface: #12151c;
-  --surface-2: #181c25;
-  --tile: #1b202a;
-  --line: #232937;
-  --line-strong: #343c50;
-  --line-soft: #1a1f29;       /* garis tipis di dalam kartu (pemisah baris) */
-  --input-line: #272e3d;      /* tepi kotak input file */
+  --bg: #0e1526;
+  --sidebar: #172033;
+  --surface: #1a2233;
+  --surface-2: #212b3f;
+  --tile: #38414e;
+  --line: #26314a;
+  --line-strong: #465166;
+  --line-soft: #222c42;       /* garis tipis di dalam kartu (pemisah baris) */
+  --input-line: #2f3a52;      /* tepi kotak input file */
   --avatar: #1e2a4a;          /* latar foto profil tanpa gambar */
-  --text: #e9ecf3;
-  --muted: #8b94a8;
+  --panel: #d9dde4;           /* panel abu terang (Admin Actions) */
+  --panel-ink: #172033;       /* teks di atas panel terang */
+  --text: #f1f4fa;
+  --muted: #a0aabf;
 
-  --accent: #4f5fe8;          /* tombol utama & lencana */
-  --accent-bright: #8f9bff;   /* titik "dipilih olehmu" */
+  --accent: #5b6cf0;          /* tombol utama & lencana */
+  --accent-bright: #9aa6ff;   /* titik "dipilih olehmu" */
   --yellow: #f4c542;          /* belum cukup */
-  --green: #3ecf8e;           /* siap diadakan (garis) / disetujui (penuh) */
+  --green: #3fc48a;           /* siap diadakan (garis) / disetujui (penuh) */
   --green-dim: #14352a;       /* latar lencana "Disetujui" di agenda */
   --red: #f0525a;             /* dibatalkan */
 
   --radius: 14px;
-  --font: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font: "Plus Jakarta Sans", "Avenir Next", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* 2) DASAR */
@@ -319,6 +321,46 @@ small { color: var(--muted); }
 
 .auth { max-width: 26rem; margin: 2rem auto; }
 .auth__alt { text-align: center; color: var(--muted); }
+
+/* 8b) PENYESUAIAN FIGMA — menimpa aturan di atas (warna & bentuk); diletakkan sebelum bagian Responsif */
+.nav__item:hover { color: #fff; background: rgba(255, 255, 255, .06); }
+.nav__item[aria-current="page"] { color: #fff; background: rgba(91, 108, 240, .22); }
+.btn { padding: .7rem 1.2rem; border-radius: 8px; }
+.btn--small { padding: .3rem .75rem; font-size: .9rem; }
+
+/* Saklar: pil terang + bulatan gelap saat mati (Figma) */
+.toggle__track { background: #d3d8e2; }
+.toggle__track::after { background: #5b6272; transition: transform .15s, background .15s; }
+.toggle input:checked + .toggle__track::after { background: #fff; }
+
+/* Lencana status: "siap diadakan" = pil hijau penuh seperti Figma */
+.chip--ready { background: var(--green); color: #0a3524; box-shadow: none; }
+.chip--approved { background: #1f9d68; color: #fff; }
+
+/* Room: kolom, kalender, kotak tanggal */
+.room-layout { grid-template-columns: minmax(0, 1fr) 18.5rem; gap: 2rem; }
+.calendar { gap: 12px; }
+.cal-head h2 { font-size: 1.05rem; font-weight: 600; }
+.cal-head__nav a { border-radius: 8px; }
+.tile { --ring: #4b5567; border-radius: 14px; }
+.tile--insufficient { --ring: var(--yellow); --count: var(--yellow); }
+.tile--ready        { --ring: var(--green); --count: var(--green); --fill: rgba(63, 196, 138, .12); }
+.tile--approved     { --fill: var(--green); --ring: var(--green); --ink: #06281a; --count: #06281a; }
+.tile--cancelled    { --fill: var(--red); --ring: var(--red); --ink: #fff; --count: #fff; }
+.tile__day { font-size: 1.05rem; font-weight: 500; }
+.tile__dot { width: .5rem; height: .5rem; background: #7d889c; }
+
+/* Panel abu terang "Admin Actions" (Figma: kotak abu berisi tombol Adakan kegiatan) */
+.card--panel { background: var(--panel); border-color: var(--panel); color: var(--panel-ink); }
+.card--panel .card__title { color: var(--panel-ink); }
+.card--panel .form label, .card--panel .field label { color: #3a4558; }
+.card--panel .form select { background: #fff; border-color: #b9c0cd; color: var(--panel-ink); }
+.card--panel .btn { padding: .95rem 1.2rem; }
+
+/* Kandidat tanggal: tanggal lalu lencana tepat di sebelahnya (Figma: "Date : ... [Ready for activity]") */
+.card--dates .date-row { padding: 1rem 1.25rem; background: var(--bg); }
+.card--dates .date-row__date { flex: 0 1 auto; }
+.card--dates .date-row__count { margin-left: auto; }
 
 /* 9) RESPONSIF — sidebar menjadi bilah atas, kolom ditumpuk */
 @media (max-width: 1100px) {
