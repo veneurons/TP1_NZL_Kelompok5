@@ -25,7 +25,7 @@
       Warna garis/isi kotak = status tanggal dari server; tint biru + titik biru = tanggal yang kamu centang (CSS :checked).
       Tanggal yang sudah lewat / sudah diputuskan admin diberi `disabled` (tidak bisa diubah).
     {% endcomment %}
-    <form class="card" method="post" action="{% url 'rooms:availability' room.pk %}">
+    <form class="card card--calendar" method="post" action="{% url 'rooms:availability' room.pk %}">
       {% csrf_token %}
       <input type="hidden" name="y" value="{{ year }}">
       <input type="hidden" name="m" value="{{ month }}">
@@ -79,7 +79,7 @@
     </form>
 
     {# ---- Daftar kandidat tanggal (semua anggota bisa melihat; tombol hanya untuk admin) ---- #}
-    <section class="card">
+    <section class="card card--dates">
       <h2 class="card__title">Kandidat tanggal</h2>
       {% if candidates %}
         <ol class="date-list">
@@ -112,7 +112,7 @@
   <aside class="room-side">
 
     {% if is_admin %}
-      <section class="card">
+      <section class="card card--panel">
         <h2 class="card__title">Admin Actions</h2>
         <form class="form" method="post" action="{% url 'rooms:meeting_select' room.pk %}">
           {% csrf_token %}
@@ -128,7 +128,7 @@
               {% endfor %}
             </select>
           </div>
-          <button class="btn btn--success btn--block" {% if not ready_dates %}disabled{% endif %}>Adakan Kegiatan</button>
+          <button class="btn btn--block" {% if not ready_dates %}disabled{% endif %}>Adakan Kegiatan</button>
         </form>
       </section>
     {% endif %}
